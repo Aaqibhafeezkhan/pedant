@@ -69,7 +69,7 @@ export async function runCli(args: string[]): Promise<number> {
         format: { type: 'string', default: 'text' },
         config: { type: 'string' },
         'max-warnings': { type: 'string' },
-        color: { type: 'boolean', default: true }
+        'no-color': { type: 'boolean', default: false }
       },
       allowPositionals: true,
       strict: true

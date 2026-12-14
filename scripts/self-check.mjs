@@ -9,4 +9,4 @@ function run(args, expected) {
     );
 }
 run(['dist/cli.js', 'check', 'AGENTS.md', 'examples/AGENTS.good.md'], 0);
-run(['dist/cli.js', 'check', 'examples/AGENTS.bad.md'], 1);
+run(['dist/cli.js', 'check', '--no-color', 'examples/AGENTS.bad.md'], 1);
