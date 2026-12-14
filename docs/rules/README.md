@@ -1,0 +1,16 @@
+# Rule catalog
+
+| Rule                                                              | Default severity | Summary                                                                               |
+| ----------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------- |
+| [broken-relative-link](./broken-relative-link.md)                 | error            | Find Markdown links to relative paths that do not exist.                              |
+| [contradictory-always-never](./contradictory-always-never.md)     | error            | Find list items that pair an always instruction with a conflicting never instruction. |
+| [duplicate-instruction](./duplicate-instruction.md)               | warn             | Detect repeated list instructions.                                                    |
+| [empty-section](./empty-section.md)                               | warn             | Find headings with no content before the next peer or parent heading.                 |
+| [excessive-length](./excessive-length.md)                         | warn             | Warn when a document exceeds the estimated token budget.                              |
+| [hardcoded-secret](./hardcoded-secret.md)                         | error            | Detect common credentials and private-key headers.                                    |
+| [heading-skip-level](./heading-skip-level.md)                     | warn             | Detect heading hierarchy jumps greater than one level.                                |
+| [leftover-todo](./leftover-todo.md)                               | warn             | Find unfinished work markers outside fenced code blocks.                              |
+| [missing-title](./missing-title.md)                               | warn             | Require a level-one document title.                                                   |
+| [shouting-overuse](./shouting-overuse.md)                         | warn             | Limit overuse of fully capitalized words.                                             |
+| [unresolved-template-variable](./unresolved-template-variable.md) | error            | Find unresolved template variables and authoring placeholders.                        |
+| [vague-instruction](./vague-instruction.md)                       | warn             | Flag list instructions that rely on vague qualifier phrases.                          |

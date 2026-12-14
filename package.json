@@ -1,0 +1,44 @@
+{
+  "name": "pedant",
+  "version": "0.1.0",
+  "description": "A zero-runtime-dependency linter for AI agent instruction files and prompts.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "bin": {
+    "pedant": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "gen:rules-index": "node scripts/gen-rules-index.mjs",
+    "gen:rule-docs": "node scripts/gen-rule-docs.mjs",
+    "gen:contributors": "node scripts/gen-contributors.mjs",
+    "new-rule": "node scripts/new-rule.mjs",
+    "check": "node scripts/gen-rules-index.mjs --verify && node scripts/gen-rule-docs.mjs --verify && node scripts/verify-conventions.mjs && eslint . && prettier --check . && tsc --noEmit && vitest run --coverage && npm run build && node scripts/self-check.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.2",
+    "@vitest/coverage-v8": "^2.1.8",
+    "eslint": "^9.17.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.0",
+    "vitest": "^2.1.8"
+  }
+}

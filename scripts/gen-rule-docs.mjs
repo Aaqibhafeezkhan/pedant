@@ -1,0 +1,40 @@
+import { format } from 'prettier';
+import process from 'node:process';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+
+const source = resolve('src/rules');
+const destination = resolve('docs/rules');
+await mkdir(destination, { recursive: true });
+const files = (await readdir(source))
+  .filter((name) => name.endsWith('.ts') && name !== 'index.ts')
+  .sort();
+const entries = [];
+for (const name of files) {
+  const content = await readFile(resolve(source, name), 'utf8');
+  const match = content.match(
+    /export const meta = JSON\.parse\(\s*'(.*?)'\s*\)\s*as Rule\['meta'\];/s
+  );
+  if (!match) throw new Error(`Cannot read rule metadata from ${name}`);
+  const meta = JSON.parse(match[1]);
+  const id = name.slice(0, -3);
+  entries.push({ id, meta });
+  const page = `# ${id}\n\n${meta.summary}\n\n## Rationale\n\n${meta.rationale}\n\n## Bad example\n\n\`\`\`md\n${meta.badExample}\n\`\`\`\n\n## Good example\n\n\`\`\`md\n${meta.goodExample}\n\`\`\`\n\n## Default severity\n\n${meta.defaultSeverity}\n`;
+  const target = resolve(destination, `${id}.md`);
+  const formattedPage = await format(page, { filepath: target });
+  if (process.argv.includes('--verify')) {
+    if ((await readFile(target, 'utf8').catch(() => '')) !== formattedPage)
+      throw new Error(`${target} is stale; run npm run gen:rule-docs`);
+  } else {
+    await writeFile(target, formattedPage);
+  }
+}
+const catalog = `# Rule catalog\n\n| Rule | Default severity | Summary |\n| --- | --- | --- |\n${entries.map(({ id, meta }) => `| [${id}](./${id}.md) | ${meta.defaultSeverity} | ${meta.summary} |`).join('\n')}\n`;
+const index = resolve(destination, 'README.md');
+const formattedCatalog = await format(catalog, { filepath: index });
+if (process.argv.includes('--verify')) {
+  if ((await readFile(index, 'utf8').catch(() => '')) !== formattedCatalog)
+    throw new Error(`${index} is stale; run npm run gen:rule-docs`);
+} else {
+  await writeFile(index, formattedCatalog);
+}

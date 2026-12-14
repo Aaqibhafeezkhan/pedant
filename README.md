@@ -1,0 +1,95 @@
+# pedant
+
+A zero-runtime-dependency CLI and TypeScript library that lints AI agent instruction files and prompts.
+
+Pedant finds unfinished placeholders, contradictory or vague directions, structural problems and accidental secrets in Markdown instructions. It can run in a terminal or be embedded as a TypeScript library. Its contributor workflow generates the rule registry and documentation so first-time contributors can focus on one rule at a time.
+
+## Install
+
+```sh
+npm install -g pedant
+pedant check
+```
+
+You can also run it without a global install:
+
+```sh
+npx pedant check
+```
+
+## Quickstart
+
+Run Pedant against the intentionally problematic example:
+
+```sh
+node dist/cli.js check examples/AGENTS.bad.md
+```
+
+Captured output:
+
+```text
+examples/AGENTS.bad.md:1:1 warn empty-section Section "Intentionally problematic instructions" has no content.
+examples/AGENTS.bad.md:1:1 warn excessive-length Document is approximately 4321 tokens; limit is 4000.
+examples/AGENTS.bad.md:1:1 warn missing-title Document has no level-one heading.
+examples/AGENTS.bad.md:3:1 warn empty-section Section "Empty section" has no content.
+examples/AGENTS.bad.md:7:1 warn heading-skip-level Heading level 4 skips a level after line 5.
+examples/AGENTS.bad.md:10:1 error contradictory-always-never Conflicts with the always instruction on line 9.
+examples/AGENTS.bad.md:12:1 warn duplicate-instruction Duplicate instruction first listed on line 11.
+examples/AGENTS.bad.md:13:17 warn vague-instruction Instruction contains vague phrase "if possible".
+examples/AGENTS.bad.md:14:12 warn vague-instruction Instruction contains vague phrase "as needed".
+examples/AGENTS.bad.md:16:5 error unresolved-template-variable Unresolved template variable or placeholder.
+examples/AGENTS.bad.md:16:15 error unresolved-template-variable Unresolved template variable or placeholder.
+examples/AGENTS.bad.md:16:27 error unresolved-template-variable Unresolved template variable or placeholder.
+examples/AGENTS.bad.md:16:46 error unresolved-template-variable Unresolved template variable or placeholder.
+examples/AGENTS.bad.md:18:1 error hardcoded-secret Possible hardcoded secret detected; value hidden.
+examples/AGENTS.bad.md:20:1 warn leftover-todo Unfinished work marker TODO remains.
+examples/AGENTS.bad.md:22:32 warn shouting-overuse Document uses 15 uppercase words; limit is 8.
+examples/AGENTS.bad.md:24:1 error broken-relative-link Relative link target "missing-guide.md" does not exist.
+7 error(s), 10 warning(s)
+```
+
+## Configuration
+
+Create `pedant.config.json` with `pedant init`, then customize rule severity and path selection:
+
+```json
+{
+  "rules": {
+    "hardcoded-secret": "error",
+    "vague-instruction": "warn",
+    "missing-title": "off"
+  },
+  "include": ["AGENTS.md", "prompts"],
+  "ignore": ["vendor", "generated"]
+}
+```
+
+## Rules
+
+- [unresolved-template-variable](docs/rules/unresolved-template-variable.md)
+- [duplicate-instruction](docs/rules/duplicate-instruction.md)
+- [empty-section](docs/rules/empty-section.md)
+- [excessive-length](docs/rules/excessive-length.md)
+- [shouting-overuse](docs/rules/shouting-overuse.md)
+- [contradictory-always-never](docs/rules/contradictory-always-never.md)
+- [vague-instruction](docs/rules/vague-instruction.md)
+- [hardcoded-secret](docs/rules/hardcoded-secret.md)
+- [missing-title](docs/rules/missing-title.md)
+- [heading-skip-level](docs/rules/heading-skip-level.md)
+- [leftover-todo](docs/rules/leftover-todo.md)
+- [broken-relative-link](docs/rules/broken-relative-link.md)
+
+## Contribute
+
+1. Pick an issue labelled [good first issue](https://github.com/Aaqibhafeezkhan/pedant/labels/good%20first%20issue).
+2. Run `npm run new-rule -- rule-id` or edit an existing rule.
+3. Run `npm run check` and review the complete diff.
+4. Open a pull request using the [contribution guide](CONTRIBUTING.md) and [rule-writing walkthrough](docs/writing-a-rule.md).
+
+## Project status
+
+Pedant is in its initial 0.1.0 release. The twelve initial rules, CLI, library, contributor tooling and CI workflow are included. Community issue drafts are available under `docs/seed-issues/`.
+
+## License
+
+MIT. Copyright 2026 Aaqibhafeez Khan.
