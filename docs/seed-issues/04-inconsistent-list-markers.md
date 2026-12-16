@@ -3,30 +3,34 @@ labels: rule, good first issue, difficulty: easy
 
 ## Context
 
-Detect mixed unordered list markers within a contiguous list. This contribution should remain small enough for a newcomer to complete in one focused sitting.
+A single unordered list that mixes hyphens, asterisks and plus signs is visually inconsistent. Report the first item that changes the marker within the same contiguous list and nesting depth.
 
 ## What to do
 
-- Read the existing document model, rule contract and nearby tests before editing.
-- Implement the behavior described above with deterministic diagnostics and clear messages.
-- Add a failing-case table and a passing-case table, including a boundary case.
-- Update generated documentation or the relevant integration guide when behavior or configuration changes.
+- Add the `inconsistent-list-markers` rule in its own rule file.
+- Read the original list marker from the source line for each parsed list item.
+- Compare only unordered markers (`-`, `*` and `+`) within a contiguous sequence at the same depth.
+- Reset the comparison when a non-list line, blank line or depth change breaks the sequence.
+- Do not report ordered-list markers.
+- Add table-driven tests and regenerate the rule index and rule documentation.
 
 ## Files you will touch
 
-- `src/document.ts` or the focused module under `src/rules/` when the document model or lint behavior changes.
-- `test/` for regression coverage.
-- `docs/` for contributor-facing behavior and generated rule documentation when applicable.
+- `src/rules/inconsistent-list-markers.ts`
+- `test/rules/inconsistent-list-markers.test.ts`
+- Generated `src/rules/index.ts` and `docs/rules/`
 
 ## Acceptance criteria
 
-- The new behavior matches the issue description and does not change unrelated rules.
-- Tests cover the normal case, a passing case and a meaningful edge case.
+- A contiguous list using `-` and then `*` at the same depth reports the first changed marker.
+- A list using one marker consistently is accepted.
+- Nested lists are evaluated independently from their parent list.
+- A blank line or a non-list paragraph starts a new sequence.
+- Ordered lists are not reported.
 - Generated files are current and `npm run check` passes.
-- No runtime dependency, code comment, emoji, placeholder or unrelated refactor is introduced.
 
 ## Hints
 
-- Use `test/helpers.ts` and `lintText(ruleId, text, options)` for rule tests.
-- Keep line and column information stable, and make diagnostics actionable.
-- Run the focused test first, then the full repository check.
+- `ListItem` exposes a one-based line number and depth; use `doc.lines[item.line - 1]` to inspect the marker.
+- Keep a small state record for the active depth and marker.
+- Avoid changing the document model unless the existing source line provides insufficient information.

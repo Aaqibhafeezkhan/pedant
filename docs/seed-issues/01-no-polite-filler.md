@@ -3,30 +3,31 @@ labels: rule, good first issue, difficulty: easy
 
 ## Context
 
-Detect list items that begin with polite filler such as "please" or "kindly" when it obscures the imperative. This contribution should remain small enough for a newcomer to complete in one focused sitting.
+Polite openers such as "please" and "kindly" can hide the action an instruction is asking an agent to perform. Add a focused rule that detects these openers in list items without flagging polite wording elsewhere in the document.
 
 ## What to do
 
-- Read the existing document model, rule contract and nearby tests before editing.
-- Implement the behavior described above with deterministic diagnostics and clear messages.
-- Add a failing-case table and a passing-case table, including a boundary case.
-- Update generated documentation or the relevant integration guide when behavior or configuration changes.
+- Add the `no-polite-filler` rule in its own rule file.
+- Match list items whose first word is `please` or `kindly`, case-insensitively, allowing leading whitespace.
+- Report the list item's line and the start of the matched word.
+- Skip fenced code blocks and leave list items that use the phrase later in the sentence unchanged.
+- Add table-driven failing and passing cases, then regenerate the rule index and rule documentation.
 
 ## Files you will touch
 
-- `src/document.ts` or the focused module under `src/rules/` when the document model or lint behavior changes.
-- `test/` for regression coverage.
-- `docs/` for contributor-facing behavior and generated rule documentation when applicable.
+- `src/rules/no-polite-filler.ts`
+- `test/rules/no-polite-filler.test.ts`
+- Generated `src/rules/index.ts`, `docs/rules/no-polite-filler.md` and `docs/rules/README.md`
 
 ## Acceptance criteria
 
-- The new behavior matches the issue description and does not change unrelated rules.
-- Tests cover the normal case, a passing case and a meaningful edge case.
-- Generated files are current and `npm run check` passes.
-- No runtime dependency, code comment, emoji, placeholder or unrelated refactor is introduced.
+- `- Please restart the service.` and `- kindly review the diff.` are reported.
+- `- Review the diff, please.` and `- Ask kindly when clarification is needed.` are not reported.
+- The rule ignores matching text inside fenced code blocks.
+- The generated registry and documentation are current and `npm run check` passes.
 
 ## Hints
 
-- Use `test/helpers.ts` and `lintText(ruleId, text, options)` for rule tests.
-- Keep line and column information stable, and make diagnostics actionable.
-- Run the focused test first, then the full repository check.
+- Use `doc.listItems` and `doc.isInCodeBlock(item.line)`.
+- Use `test/helpers.ts` and `lintText(ruleId, text, options)` to keep the test table small.
+- Follow the metadata shape used by the existing rules and run the focused test before the full check.

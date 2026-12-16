@@ -3,30 +3,34 @@ labels: rule, good first issue, difficulty: easy
 
 ## Context
 
-Add an option-controlled maximum depth for nested list items. This contribution should remain small enough for a newcomer to complete in one focused sitting.
+Deeply nested instructions are difficult to read and easy to misinterpret. Add a rule that warns when a list item exceeds a configurable nesting depth.
 
 ## What to do
 
-- Read the existing document model, rule contract and nearby tests before editing.
-- Implement the behavior described above with deterministic diagnostics and clear messages.
-- Add a failing-case table and a passing-case table, including a boundary case.
-- Update generated documentation or the relevant integration guide when behavior or configuration changes.
+- Add the `max-nesting-depth` rule in its own rule file.
+- Add `maxNestingDepth` to `RuleOptions` with a default limit of 3 nested levels.
+- Treat a top-level list item as depth 0 and report items whose depth is greater than the configured limit.
+- Include the measured depth and configured limit in the diagnostic message.
+- Add table-driven failing and passing cases for the default and a custom limit, then regenerate the registry and docs.
 
 ## Files you will touch
 
-- `src/document.ts` or the focused module under `src/rules/` when the document model or lint behavior changes.
-- `test/` for regression coverage.
-- `docs/` for contributor-facing behavior and generated rule documentation when applicable.
+- `src/types.ts`
+- `src/rules/max-nesting-depth.ts`
+- `test/rules/max-nesting-depth.test.ts`
+- Generated `src/rules/index.ts` and `docs/rules/`
 
 ## Acceptance criteria
 
-- The new behavior matches the issue description and does not change unrelated rules.
-- Tests cover the normal case, a passing case and a meaningful edge case.
+- A list item at depth 3 is accepted with the default limit.
+- A list item at depth 4 is reported with the default limit.
+- A custom limit changes the boundary as expected.
+- Multiple deep items are reported at their own lines.
+- Items inside fenced code blocks are not reported.
 - Generated files are current and `npm run check` passes.
-- No runtime dependency, code comment, emoji, placeholder or unrelated refactor is introduced.
 
 ## Hints
 
-- Use `test/helpers.ts` and `lintText(ruleId, text, options)` for rule tests.
-- Keep line and column information stable, and make diagnostics actionable.
-- Run the focused test first, then the full repository check.
+- `parseDocument` already calculates `ListItem.depth` from indentation.
+- Follow the `maxTokens` option pattern in `RuleOptions` and the `excessive-length` rule.
+- Keep the option available to library callers without adding a new CLI flag.

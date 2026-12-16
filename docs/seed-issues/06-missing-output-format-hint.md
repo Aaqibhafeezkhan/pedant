@@ -3,30 +3,33 @@ labels: rule, good first issue, difficulty: easy
 
 ## Context
 
-Flag instruction documents that request structured output without naming a format or schema. This contribution should remain small enough for a newcomer to complete in one focused sitting.
+An instruction that asks for structured or machine-readable output should name the expected format. Flag list items that request structured output but omit a concrete format hint.
 
 ## What to do
 
-- Read the existing document model, rule contract and nearby tests before editing.
-- Implement the behavior described above with deterministic diagnostics and clear messages.
-- Add a failing-case table and a passing-case table, including a boundary case.
-- Update generated documentation or the relevant integration guide when behavior or configuration changes.
+- Add the `missing-output-format-hint` rule in its own rule file.
+- Match list items containing an output request such as `structured output`, `machine-readable output` or `serialize the result`.
+- Accept an explicit format name such as JSON, YAML, CSV, XML or JSON Schema anywhere in the same list item.
+- Report a matching request without a format hint at the list item's line.
+- Ignore fenced code blocks and add table-driven failing and passing tests.
+- Regenerate the rule index and rule documentation.
 
 ## Files you will touch
 
-- `src/document.ts` or the focused module under `src/rules/` when the document model or lint behavior changes.
-- `test/` for regression coverage.
-- `docs/` for contributor-facing behavior and generated rule documentation when applicable.
+- `src/rules/missing-output-format-hint.ts`
+- `test/rules/missing-output-format-hint.test.ts`
+- Generated `src/rules/index.ts` and `docs/rules/`
 
 ## Acceptance criteria
 
-- The new behavior matches the issue description and does not change unrelated rules.
-- Tests cover the normal case, a passing case and a meaningful edge case.
+- `- Return structured output.` is reported.
+- `- Return structured output as JSON.` is accepted.
+- Requests for prose or ordinary text without a structured-output cue are accepted.
+- The rule ignores matching examples inside fenced code blocks.
 - Generated files are current and `npm run check` passes.
-- No runtime dependency, code comment, emoji, placeholder or unrelated refactor is introduced.
 
 ## Hints
 
-- Use `test/helpers.ts` and `lintText(ruleId, text, options)` for rule tests.
-- Keep line and column information stable, and make diagnostics actionable.
-- Run the focused test first, then the full repository check.
+- Use `doc.listItems` so the rule remains focused on actionable instructions.
+- Make format matching case-insensitive and use word boundaries to avoid accidental substring matches.
+- Keep the metadata examples short and specific.

@@ -14,4 +14,4 @@ All notable changes to Pedant are documented here. This project follows [Keep a 
 
 - CLI and TypeScript library for linting AI agent instruction files.
 - Twelve initial rules, configuration validation and inline rule disabling.
-- Contributor generators, tests, documentation, examples and CI/release workflows.
+- Contributor generators, tests, documentation and examples.

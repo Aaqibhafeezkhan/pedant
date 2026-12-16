@@ -41,6 +41,12 @@ describe('discoverFiles', () => {
     await writeFile(dropped, '# Two');
     expect(await discoverFiles([directory], [], [dropped])).toEqual([kept]);
   });
+  it('accepts an explicitly named file regardless of extension', async () => {
+    directory = await mkdtemp(join(tmpdir(), 'pedant-'));
+    const target = join(directory, 'instructions.txt');
+    await writeFile(target, 'Use the approved endpoint.');
+    expect(await discoverFiles([target])).toEqual([target]);
+  });
   it('recognizes named files and prompt suffixes', () => {
     expect(isInstructionFile('AGENTS.md')).toBe(true);
     expect(isInstructionFile('sample.system.md')).toBe(true);

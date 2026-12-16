@@ -6,15 +6,21 @@ Pedant finds unfinished placeholders, contradictory or vague directions, structu
 
 ## Install
 
+After the package is published to npm, install the CLI globally:
+
 ```sh
 npm install -g pedant
 pedant check
 ```
 
-You can also run it without a global install:
+Until the first npm publication, build and run Pedant from a source checkout:
 
 ```sh
-npx pedant check
+git clone https://github.com/Aaqibhafeezkhan/pedant.git
+cd pedant
+npm ci
+npm run build
+node dist/cli.js check examples/AGENTS.bad.md
 ```
 
 ## Quickstart
@@ -25,7 +31,7 @@ Run Pedant against the intentionally problematic example:
 node dist/cli.js check examples/AGENTS.bad.md
 ```
 
-Captured output:
+Example output:
 
 ```text
 examples/AGENTS.bad.md:1:1 warn empty-section Section "Intentionally problematic instructions" has no content.
@@ -88,7 +94,7 @@ Create `pedant.config.json` with `pedant init`, then customize rule severity and
 
 ## Project status
 
-Pedant is in its initial 0.1.0 release. The twelve initial rules, CLI, library, contributor tooling and CI workflow are included. Community issue drafts are available under `docs/seed-issues/`.
+The source code is at version 0.1.0. npm publication and the first GitHub release are manual maintainer steps and are not performed by this repository. Before publishing, the maintainer must confirm that the `pedant` package name is available to them. Until then, use the source-checkout setup above. The twelve initial rules, CLI, library, contributor tooling and local `npm run check` quality gate are included. Community issue drafts are available under `docs/seed-issues/`.
 
 ## License
 

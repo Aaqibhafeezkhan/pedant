@@ -1,0 +1,52 @@
+[
+  {
+    "name": "bug",
+    "color": "d73a4a",
+    "description": "Something is not working as expected"
+  },
+  {
+    "name": "feature",
+    "color": "a2eeef",
+    "description": "A product capability or user-facing improvement"
+  },
+  {
+    "name": "rule",
+    "color": "c5def5",
+    "description": "A lint rule or rule enhancement"
+  },
+  {
+    "name": "chore",
+    "color": "ededed",
+    "description": "Maintenance and engineering infrastructure"
+  },
+  {
+    "name": "docs",
+    "color": "0075ca",
+    "description": "Documentation and learning resources"
+  },
+  {
+    "name": "good first issue",
+    "color": "7057ff",
+    "description": "A focused task for a first contribution"
+  },
+  {
+    "name": "help wanted",
+    "color": "008672",
+    "description": "Maintainer help is welcome"
+  },
+  {
+    "name": "difficulty: easy",
+    "color": "0e8a16",
+    "description": "Can be completed in one sitting"
+  },
+  {
+    "name": "difficulty: medium",
+    "color": "fbca04",
+    "description": "Requires several coordinated changes"
+  },
+  {
+    "name": "difficulty: hard",
+    "color": "b60205",
+    "description": "Requires deeper design and implementation"
+  }
+]
