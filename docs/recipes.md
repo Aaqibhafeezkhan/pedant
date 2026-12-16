@@ -1,36 +1,32 @@
 # Integration recipes
 
-## GitHub Actions
+## Local use
 
-Run Pedant on every pull request with the package pinned by your project's lock file:
+The npm installation commands below apply after Pedant has been published to npm. Until then, use the source checkout steps in the [README](../README.md).
 
-```yaml
-name: instruction-lint
-on: [pull_request]
-jobs:
-  pedant:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx pedant check --format text
+Install Pedant globally when you want the command available in every repository:
+
+```sh
+npm install -g pedant
+pedant check --format text
 ```
 
-For a project that installs Pedant as a development tool, `npx pedant check` uses the local version from the lock file.
+Install it as a development tool when a repository should pin its own version:
+
+```sh
+npm install --save-dev pedant
+npx pedant check --format text
+```
 
 ## Pre-commit
 
-Add the following command to a pre-commit hook after installing Pedant as a development dependency:
+Add the following command to the pre-commit hook used by your repository:
 
 ```sh
-npx pedant check AGENTS.md CLAUDE.md
+npx pedant check AGENTS.md CLAUDE.md --max-warnings 0
 ```
 
-A non-zero exit code blocks the commit when an error is found. Set `--max-warnings 0` to also block warnings.
+The command exits non-zero when it finds an error or warning, so the hook can stop a commit that introduces an instruction-file problem. Remove paths that do not exist in your repository or replace them with the files you want to validate.
 
 ## Machine-readable output
 

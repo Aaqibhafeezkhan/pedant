@@ -4,8 +4,8 @@ import { lintText } from '../src/lint.js';
 describe('lintText', () => {
   it('ignores ordinary rules in fenced code while still finding secrets', () => {
     const result = lintText(
-      '# Text\n```\n{{name}}\nTO' +
-        'DO\nALWAYS NEVER CHECK THIS PLEASE READ CAREFULLY VERIFY REVIEW CONFIRM\nAKIA1234567890ABCDEF\n```'
+      '# Text\n\x60\x60\x60\n{{name}}\nTO' +
+        'DO\nALWAYS NEVER CHECK THIS PLEASE READ CAREFULLY VERIFY REVIEW CONFIRM\nAKIA1234567890ABCDEF\n\x60\x60\x60'
     );
     expect(result.map((finding) => finding.ruleId)).toContain('hardcoded-secret');
     expect(result.map((finding) => finding.ruleId)).not.toContain('unresolved-template-variable');
@@ -20,6 +20,12 @@ describe('lintText', () => {
     );
     expect(result.filter((finding) => finding.ruleId === 'vague-instruction')).toHaveLength(0);
     expect(result.filter((finding) => finding.ruleId === 'leftover-todo')).toHaveLength(1);
+  });
+  it('keeps the first persistent disable directive active after repeated directives', () => {
+    const result = lintText(
+      '# Title\n<!-- pedant-disable vague-instruction -->\n- Update docs if possible.\n<!-- pedant-disable vague-instruction -->\n- Update guidance as needed.'
+    );
+    expect(result.filter((finding) => finding.ruleId === 'vague-instruction')).toHaveLength(0);
   });
   it('applies severity overrides and sorts findings by location', () => {
     const result = lintText('No title\nTO' + 'DO', { severities: { 'missing-title': 'error' } });

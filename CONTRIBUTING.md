@@ -24,7 +24,7 @@ npm run check
 - `src/types.ts` defines rules and diagnostics.
 - `src/rules/` contains one file per shipped rule; `index.ts` is generated.
 - `src/cli.ts` implements the command line interface.
-- `test/` contains rule, library and CLI tests.
+- `test/` contains rule, document, configuration, formatting and file-discovery tests; `scripts/self-check.mjs` exercises the built CLI commands.
 - `scripts/` contains rule, documentation and contributor generators.
 - `docs/` contains architecture, contributor and maintainer guidance.
 - `examples/` contains self-lint fixtures.

@@ -15,7 +15,8 @@ export function lintText(text: string, options: LintOptions = {}, filePath?: str
     if (doc.isInCodeBlock(line.number)) continue;
     const persistent = line.text.match(/<!--\s*pedant-disable\s+([a-z0-9-]+)\s*-->/);
     const oneLine = line.text.match(/<!--\s*pedant-disable-next-line\s+([a-z0-9-]+)\s*-->/);
-    if (persistent) disabledUntilEnd.set(persistent[1], line.number);
+    if (persistent && !disabledUntilEnd.has(persistent[1]))
+      disabledUntilEnd.set(persistent[1], line.number);
     if (oneLine) {
       const entries = disabledNextLine.get(oneLine[1]) ?? new Set<number>();
       entries.add(line.number + 1);

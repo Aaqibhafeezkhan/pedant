@@ -23,7 +23,8 @@ export async function discoverFiles(
   const explicit = paths.length > 0;
   const seeds = explicit ? paths : include.length > 0 ? include : ['.'];
   const files = new Set<string>();
-  for (const seed of seeds) await walk(resolve(seed), !explicit && include.length === 0, files);
+  for (const seed of seeds)
+    await walk(resolve(seed), !explicit && include.length === 0, files, explicit);
   const ignored = ignore.map((path) => resolve(path));
   return [...files]
     .filter(
@@ -41,7 +42,12 @@ export async function discoverFiles(
     .sort();
 }
 
-async function walk(path: string, defaultsOnly: boolean, output: Set<string>): Promise<void> {
+async function walk(
+  path: string,
+  defaultsOnly: boolean,
+  output: Set<string>,
+  explicitFile = false
+): Promise<void> {
   let details;
   try {
     details = await stat(path);
@@ -51,7 +57,8 @@ async function walk(path: string, defaultsOnly: boolean, output: Set<string>): P
     );
   }
   if (details.isFile()) {
-    if (defaultsOnly ? isDefaultTarget(path) : isInstructionFile(path)) output.add(path);
+    if (explicitFile || (defaultsOnly ? isDefaultTarget(path) : isInstructionFile(path)))
+      output.add(path);
     return;
   }
   if (!details.isDirectory()) return;

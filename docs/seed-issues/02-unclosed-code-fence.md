@@ -3,30 +3,33 @@ labels: rule, good first issue, difficulty: easy
 
 ## Context
 
-Report an opening fenced block without a matching closing fence and avoid treating the remaining document as invisible. This contribution should remain small enough for a newcomer to complete in one focused sitting.
+An opening Markdown fence without a matching closing fence makes the rest of an instruction document render as code. Report the opening line so an author can restore the intended document structure.
 
 ## What to do
 
-- Read the existing document model, rule contract and nearby tests before editing.
-- Implement the behavior described above with deterministic diagnostics and clear messages.
-- Add a failing-case table and a passing-case table, including a boundary case.
-- Update generated documentation or the relevant integration guide when behavior or configuration changes.
+- Add the `unclosed-code-fence` rule in its own rule file.
+- Inspect the code-block ranges produced by `parseDocument` and identify ranges that reach end of file without a matching closing delimiter.
+- Support both backtick and tilde fences and require the closing delimiter to use the opening character with at least the opening length.
+- Report one diagnostic at the opening fence line.
+- Add table-driven tests for closed, unclosed, mismatched and longer closing fences, then regenerate the rule index and documentation.
 
 ## Files you will touch
 
-- `src/document.ts` or the focused module under `src/rules/` when the document model or lint behavior changes.
-- `test/` for regression coverage.
-- `docs/` for contributor-facing behavior and generated rule documentation when applicable.
+- `src/rules/unclosed-code-fence.ts`
+- `test/rules/unclosed-code-fence.test.ts`
+- `src/document.ts` and `test/document.test.ts` only if the existing range data is insufficient to distinguish a closing delimiter from end of file
+- Generated rule registry and documentation
 
 ## Acceptance criteria
 
-- The new behavior matches the issue description and does not change unrelated rules.
-- Tests cover the normal case, a passing case and a meaningful edge case.
+- An unclosed backtick or tilde fence is reported at its opening line.
+- A correctly closed fence is accepted, including a closing delimiter longer than the opener.
+- A tilde fence does not close a backtick fence, and a shorter closing delimiter does not close a longer opener.
+- The rule does not report content inside valid fenced blocks.
 - Generated files are current and `npm run check` passes.
-- No runtime dependency, code comment, emoji, placeholder or unrelated refactor is introduced.
 
 ## Hints
 
-- Use `test/helpers.ts` and `lintText(ruleId, text, options)` for rule tests.
-- Keep line and column information stable, and make diagnostics actionable.
-- Run the focused test first, then the full repository check.
+- `CodeBlockRange` records one-based start and end lines.
+- The closing delimiter is included in a closed range; an unclosed range runs to the end of the document.
+- Keep the rule independent from other heading and list checks.

@@ -3,30 +3,32 @@ labels: rule, good first issue, difficulty: easy
 
 ## Context
 
-Find repeated normalized heading text and report the later occurrence. This contribution should remain small enough for a newcomer to complete in one focused sitting.
+Repeated headings make long instruction documents harder to scan and can hide accidental duplicated sections. Detect headings that have the same normalized text and report the later occurrence.
 
 ## What to do
 
-- Read the existing document model, rule contract and nearby tests before editing.
-- Implement the behavior described above with deterministic diagnostics and clear messages.
-- Add a failing-case table and a passing-case table, including a boundary case.
-- Update generated documentation or the relevant integration guide when behavior or configuration changes.
+- Add the `duplicate-heading` rule in its own rule file.
+- Normalize heading text by lowercasing it, collapsing whitespace and removing punctuation and symbols.
+- Compare all heading levels across the document and report each repeated heading after its first occurrence.
+- Ignore fenced code content, which is already excluded from the document heading model.
+- Add table-driven failing and passing cases, then regenerate the rule index and documentation.
 
 ## Files you will touch
 
-- `src/document.ts` or the focused module under `src/rules/` when the document model or lint behavior changes.
-- `test/` for regression coverage.
-- `docs/` for contributor-facing behavior and generated rule documentation when applicable.
+- `src/rules/duplicate-heading.ts`
+- `test/rules/duplicate-heading.test.ts`
+- Generated `src/rules/index.ts`, `docs/rules/duplicate-heading.md` and `docs/rules/README.md`
 
 ## Acceptance criteria
 
-- The new behavior matches the issue description and does not change unrelated rules.
-- Tests cover the normal case, a passing case and a meaningful edge case.
+- `## Deployment` and `### deployment!` are treated as duplicates.
+- Differences in punctuation, capitalization and repeated whitespace do not prevent a match.
+- Distinct heading text and a single occurrence are accepted.
+- The diagnostic points to the later heading and includes the first heading's line in its message.
 - Generated files are current and `npm run check` passes.
-- No runtime dependency, code comment, emoji, placeholder or unrelated refactor is introduced.
 
 ## Hints
 
-- Use `test/helpers.ts` and `lintText(ruleId, text, options)` for rule tests.
-- Keep line and column information stable, and make diagnostics actionable.
-- Run the focused test first, then the full repository check.
+- Use `doc.headings` rather than reparsing Markdown.
+- The existing `normalizeInstruction` helper provides lowercase, whitespace and punctuation normalization.
+- Keep the first occurrence in a map so each later duplicate can refer back to it.

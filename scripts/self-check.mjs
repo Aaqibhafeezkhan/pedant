@@ -1,12 +1,114 @@
 import process from 'node:process';
 import { spawnSync } from 'node:child_process';
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 
-function run(args, expected) {
-  const result = spawnSync(process.execPath, args, { encoding: 'utf8' });
+const cli = resolve('dist/cli.js');
+
+function execute(args, cwd = process.cwd()) {
+  const result = spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
+  if (result.error) throw result.error;
+  return result;
+}
+
+function run(args, expected, cwd = process.cwd()) {
+  const result = execute(args, cwd);
   if (result.status !== expected)
     throw new Error(
-      `${args.join(' ')} returned ${result.status}, expected ${expected}\n${result.stdout}\n${result.stderr}`
+      `pedant ${args.join(' ')} returned ${result.status}, expected ${expected}\n${result.stdout}\n${result.stderr}`
     );
+  return result;
 }
-run(['dist/cli.js', 'check', 'AGENTS.md', 'examples/AGENTS.good.md'], 0);
-run(['dist/cli.js', 'check', '--no-color', 'examples/AGENTS.bad.md'], 1);
+
+run(['check', resolve('AGENTS.md'), resolve('examples/AGENTS.good.md')], 0);
+
+const goodJson = run(['check', '--format', 'json', resolve('examples/AGENTS.good.md')], 0);
+const goodResults = JSON.parse(goodJson.stdout);
+if (!Array.isArray(goodResults) || goodResults.some((file) => file.diagnostics.length > 0))
+  throw new Error('The good example must produce valid JSON with no diagnostics.');
+
+const ruleOutput = run(['rules'], 0).stdout;
+const ruleIds = ruleOutput
+  .split('\n')
+  .filter(Boolean)
+  .map((line) => line.split(/\s+/, 1)[0]);
+if (ruleIds.length === 0) throw new Error('The rule registry is empty.');
+
+const badJson = run(['check', '--format', 'json', resolve('examples/AGENTS.bad.md')], 1);
+const badResults = JSON.parse(badJson.stdout);
+const findings = badResults.flatMap((file) => file.diagnostics);
+const detectedRules = new Set(findings.map((finding) => finding.ruleId));
+const missingRules = ruleIds.filter((id) => !detectedRules.has(id));
+if (missingRules.length > 0) {
+  throw new Error(
+    `The bad example does not exercise every registered rule: ${missingRules.join(', ')}`
+  );
+}
+
+const badText = run(
+  ['check', '--no-color', resolve('examples/AGENTS.bad.md')],
+  1
+).stdout;
+if (badText.includes('\u001b[')) {
+  throw new Error('--no-color output must not contain ANSI escapes.');
+}
+
+const explanation = run(['explain', ruleIds[0]], 0).stdout;
+if (!explanation.includes(ruleIds[0])) {
+  throw new Error('The explain command did not identify its rule.');
+}
+
+const generatorWorkspace = await mkdtemp(join(tmpdir(), 'pedant-rule-generator-'));
+try {
+  const sourceRules = join(generatorWorkspace, 'src/rules');
+  await mkdir(sourceRules, { recursive: true });
+  await mkdir(join(generatorWorkspace, 'test/rules'), { recursive: true });
+  await mkdir(join(generatorWorkspace, 'docs/rules'), { recursive: true });
+  for (const filename of await readdir(resolve('src/rules'))) {
+    if (filename.endsWith('.ts'))
+      await copyFile(resolve('src/rules', filename), join(sourceRules, filename));
+  }
+  const generator = spawnSync(
+    process.execPath,
+    [resolve('scripts/new-rule.mjs'), 'self-check-generated-rule'],
+    { cwd: generatorWorkspace, encoding: 'utf8' }
+  );
+  if (generator.error) throw generator.error;
+  if (generator.status !== 0)
+    throw new Error(
+      `new-rule generator returned ${generator.status}\n${generator.stdout}\n${generator.stderr}`
+    );
+  const [rule, test, registry, documentation, catalog] = await Promise.all([
+    readFile(join(sourceRules, 'self-check-generated-rule.ts'), 'utf8'),
+    readFile(join(generatorWorkspace, 'test/rules/self-check-generated-rule.test.ts'), 'utf8'),
+    readFile(join(sourceRules, 'index.ts'), 'utf8'),
+    readFile(join(generatorWorkspace, 'docs/rules/self-check-generated-rule.md'), 'utf8'),
+    readFile(join(generatorWorkspace, 'docs/rules/README.md'), 'utf8')
+  ]);
+  if (!rule.includes("id: 'self-check-generated-rule'"))
+    throw new Error('The new-rule generator did not create the expected rule source.');
+  if (!test.includes("describe('self-check-generated-rule'"))
+    throw new Error('The new-rule generator did not create the expected rule test.');
+  if (!registry.includes('selfCheckGeneratedRule'))
+    throw new Error('The new-rule generator did not update the registry.');
+  if (!documentation.includes('# self-check-generated-rule'))
+    throw new Error('The new-rule generator did not create rule documentation.');
+  if (!catalog.includes('[self-check-generated-rule]'))
+    throw new Error('The new-rule generator did not update the rule catalog.');
+} finally {
+  await rm(generatorWorkspace, { recursive: true, force: true });
+}
+
+const temporaryDirectory = await mkdtemp(join(tmpdir(), 'pedant-self-check-'));
+try {
+  run(['init'], 0, temporaryDirectory);
+  const configuration = JSON.parse(
+    await readFile(join(temporaryDirectory, 'pedant.config.json'), 'utf8')
+  );
+  if (ruleIds.some((id) => !(id in configuration.rules)))
+    throw new Error('The generated configuration must include every registered rule.');
+  run(['init'], 2, temporaryDirectory);
+} finally {
+  await rm(temporaryDirectory, { recursive: true, force: true });
+}
