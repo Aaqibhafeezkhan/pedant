@@ -1,5 +1,8 @@
 import type { CodeBlockRange, DocumentModel, Heading, Line, ListItem } from './types.js';
 
+const OPEN_FENCE_RE = /^\s*(`{3,}|~{3,})/;
+const CLOSE_FENCE_RE = /^\s*(`{3,}|~{3,})\s*$/;
+
 export function parseDocument(raw: string, filePath?: string): DocumentModel {
   const sourceLines = raw.replace(/\r\n?/g, '\n').split('\n');
   const lines: Line[] = sourceLines.map((text, index) => ({ number: index + 1, text }));
@@ -9,19 +12,20 @@ export function parseDocument(raw: string, filePath?: string): DocumentModel {
   let fence: { marker: string; length: number; startLine: number } | undefined;
 
   for (const line of lines) {
-    const fenceMatch = line.text.match(/^\s*(`{3,}|~{3,})/);
-    if (fenceMatch) {
-      const marker = fenceMatch[1][0];
-      const length = fenceMatch[1].length;
-      if (!fence) {
-        fence = { marker, length, startLine: line.number };
-      } else if (fence.marker === marker && length >= fence.length) {
+    if (!fence) {
+      const openMatch = line.text.match(OPEN_FENCE_RE);
+      if (openMatch) {
+        fence = { marker: openMatch[1][0], length: openMatch[1].length, startLine: line.number };
+        continue;
+      }
+    } else {
+      const closeMatch = line.text.match(CLOSE_FENCE_RE);
+      if (closeMatch && closeMatch[1][0] === fence.marker && closeMatch[1].length >= fence.length) {
         codeBlocks.push({ startLine: fence.startLine, endLine: line.number });
         fence = undefined;
       }
       continue;
     }
-    if (fence) continue;
     const headingMatch = line.text.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
     if (headingMatch) {
       headings.push({

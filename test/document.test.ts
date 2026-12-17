@@ -18,4 +18,9 @@ describe('parseDocument', () => {
       { startLine: 4, endLine: 5 }
     ]);
   });
+  it('does not treat a fence marker followed by non-whitespace text as a closing fence', () => {
+    const doc = parseDocument('```ts\n```not-a-closer\nstill inside');
+    expect(doc.codeBlocks).toEqual([{ startLine: 1, endLine: 3 }]);
+    expect(doc.isInCodeBlock(3)).toBe(true);
+  });
 });
