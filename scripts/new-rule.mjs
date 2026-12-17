@@ -1,7 +1,10 @@
 import process from 'node:process';
-import { format } from 'prettier';
+import { format, resolveConfig } from 'prettier';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const prettierOptions = (await resolveConfig(fileURLToPath(import.meta.url))) ?? {};
 
 const id = process.argv[2] ?? '';
 if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id))
@@ -24,7 +27,7 @@ const rule = `import type { Rule } from '../types.js';\nimport { diagnostic } fr
 const test = `import { describe, expect, it } from 'vitest';\nimport { lintText } from '../helpers.js';\n\ndescribe('${id}', () => {\n  it('reports failing cases', () => {\n    const failingCases = [['# Example\\npedant-rule-example', 2]] as const;\n    for (const [input, line] of failingCases) expect(lintText('${id}', input).map((finding) => finding.line)).toContain(line);\n  });\n  it('accepts passing cases', () => {\n    const passingCases = ['# Example\\nA clear instruction.'];\n    for (const input of passingCases) expect(lintText('${id}', input)).toHaveLength(0);\n  });\n});\n`;
 await mkdir(resolve('src/rules'), { recursive: true });
 await mkdir(resolve('test/rules'), { recursive: true });
-await writeFile(rulePath, await format(rule, { filepath: rulePath }), { flag: 'wx' });
-await writeFile(testPath, await format(test, { filepath: testPath }), { flag: 'wx' });
+await writeFile(rulePath, await format(rule, { ...prettierOptions, filepath: rulePath }), { flag: 'wx' });
+await writeFile(testPath, await format(test, { ...prettierOptions, filepath: testPath }), { flag: 'wx' });
 for (const script of ['gen-rules-index.mjs', 'gen-rule-docs.mjs']) await import(`./${script}`);
 process.stdout.write(`Created ${rulePath} and ${testPath}; generated registry and rule docs.\n`);
