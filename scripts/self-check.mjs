@@ -16,7 +16,11 @@ function run(args, expected, cwd = process.cwd()) {
   const result = execute(args, cwd);
   if (result.status !== expected)
     throw new Error(
-      `pedant ${args.join(' ')} returned ${result.status}, expected ${expected}\n${result.stdout}\n${result.stderr}`
+      [
+        `pedant ${args.join(' ')} returned ${result.status}, expected ${expected}`,
+        result.stdout,
+        result.stderr
+      ].join('\n')
     );
   return result;
 }
