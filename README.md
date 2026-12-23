@@ -87,10 +87,15 @@ Create `pedant.config.json` with `pedant init`, then customize rule severity and
 
 ## Contribute
 
-1. Pick an issue labelled [good first issue](https://github.com/Aaqibhafeezkhan/pedant/labels/good%20first%20issue).
-2. Run `npm run new-rule -- rule-id` or edit an existing rule.
-3. Run `npm run check` and review the complete diff.
-4. Open a pull request using the [contribution guide](CONTRIBUTING.md) and [rule-writing walkthrough](docs/writing-a-rule.md).
+Find work in the live, open and unassigned contributor queues:
+
+- [Good first issues](https://github.com/Aaqibhafeezkhan/pedant/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+label%3A%22good+first+issue%22)
+- [Help wanted](https://github.com/Aaqibhafeezkhan/pedant/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+label%3A%22help+wanted%22)
+- [All open unassigned issues](https://github.com/Aaqibhafeezkhan/pedant/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee)
+
+1. Run `npm run new-rule -- rule-id` or edit an existing rule.
+2. Run `npm run check` and review the complete diff.
+3. Open a pull request using the [contribution guide](CONTRIBUTING.md) and [rule-writing walkthrough](docs/writing-a-rule.md).
 
 ## Project status
 
