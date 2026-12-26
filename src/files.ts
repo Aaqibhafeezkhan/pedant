@@ -1,9 +1,10 @@
-import { readdir, stat } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
 import { basename, extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import process from 'node:process';
 
 const defaultNames = new Set(['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', '.cursorrules']);
 const skippedDirectories = new Set(['node_modules', '.git', 'dist']);
+const unsupportedIgnoreCharacters = ['*', '?', '[', ']', '{', '}'];
 
 export function isInstructionFile(path: string): boolean {
   const name = basename(path);
@@ -13,6 +14,27 @@ export function isInstructionFile(path: string): boolean {
     name.endsWith('.system.md') ||
     extname(path).toLowerCase() === '.md'
   );
+}
+
+export async function loadPedantIgnore(root = process.cwd()): Promise<string[]> {
+  const ignoreFile = resolve(root, '.pedantignore');
+  let content: string;
+  try {
+    content = await readFile(ignoreFile, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw new Error(
+      `Cannot read ${ignoreFile}: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
+
+  return content.split(/\r?\n/).flatMap((line, index) => {
+    const entry = line.trim();
+    if (!entry) return [];
+    if (unsupportedIgnoreCharacters.some((character) => entry.includes(character)))
+      throw new Error(`.pedantignore line ${index + 1}: glob patterns are not supported`);
+    return [resolve(root, entry)];
+  });
 }
 
 export async function discoverFiles(

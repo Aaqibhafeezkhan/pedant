@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
 import { afterEach, describe, expect, it } from 'vitest';
-import { discoverFiles, isInstructionFile } from '../src/files.js';
+import { discoverFiles, isInstructionFile, loadPedantIgnore } from '../src/files.js';
 
 let directory = '';
 let originalDirectory = process.cwd();
@@ -27,12 +27,11 @@ describe('discoverFiles', () => {
     await writeFile(join(directory, 'node_modules', 'CLAUDE.md'), '# Ignored');
     process.chdir(directory);
     const result = await discoverFiles([], [], []);
-    expect(result.map((path) => path.slice(directory.length + 1).replaceAll('\\', '/'))).toEqual([
-      '.github/copilot-instructions.md',
-      'AGENTS.md',
-      'nested/demo.prompt.md'
-    ]);
+    expect(
+      result.map((path) => path.slice(directory.length + 1).replaceAll('\\', '/'))
+    ).toEqual(['.github/copilot-instructions.md', 'AGENTS.md', 'nested/demo.prompt.md']);
   });
+
   it('uses explicit file paths and excludes configured ignore paths', async () => {
     directory = await mkdtemp(join(tmpdir(), 'pedant-'));
     const kept = join(directory, 'one.md');
@@ -41,15 +40,61 @@ describe('discoverFiles', () => {
     await writeFile(dropped, '# Two');
     expect(await discoverFiles([directory], [], [dropped])).toEqual([kept]);
   });
+
   it('accepts an explicitly named file regardless of extension', async () => {
     directory = await mkdtemp(join(tmpdir(), 'pedant-'));
     const target = join(directory, 'instructions.txt');
     await writeFile(target, 'Use the approved endpoint.');
     expect(await discoverFiles([target])).toEqual([target]);
   });
+
   it('recognizes named files and prompt suffixes', () => {
     expect(isInstructionFile('AGENTS.md')).toBe(true);
     expect(isInstructionFile('sample.system.md')).toBe(true);
     expect(isInstructionFile('plain.txt')).toBe(false);
+  });
+});
+
+describe('loadPedantIgnore', () => {
+  it('returns an empty list when the file is missing', async () => {
+    directory = await mkdtemp(join(tmpdir(), 'pedant-'));
+    process.chdir(directory);
+    await expect(loadPedantIgnore()).resolves.toEqual([]);
+  });
+
+  it('trims entries, skips blank lines and resolves paths from the working directory', async () => {
+    directory = await mkdtemp(join(tmpdir(), 'pedant-'));
+    process.chdir(directory);
+    await writeFile(join(directory, '.pedantignore'), '\n  generated  \r\n\tprivate.md\t\n');
+    await expect(loadPedantIgnore()).resolves.toEqual([
+      join(directory, 'generated'),
+      join(directory, 'private.md')
+    ]);
+  });
+
+  it('rejects unsupported glob syntax with the source line', async () => {
+    directory = await mkdtemp(join(tmpdir(), 'pedant-'));
+    process.chdir(directory);
+    await writeFile(join(directory, '.pedantignore'), 'generated\n**/*.md\n');
+    await expect(loadPedantIgnore()).rejects.toThrow(
+      '.pedantignore line 2: glob patterns are not supported'
+    );
+  });
+
+  it('excludes files and directories alongside config ignore paths', async () => {
+    directory = await mkdtemp(join(tmpdir(), 'pedant-'));
+    await mkdir(join(directory, 'generated'));
+    await writeFile(join(directory, 'keep.md'), '# Keep');
+    await writeFile(join(directory, 'drop.md'), '# Drop');
+    await writeFile(join(directory, 'generated', 'output.md'), '# Generated');
+    await writeFile(join(directory, '.pedantignore'), 'generated\n');
+    process.chdir(directory);
+    const fileEntries = await loadPedantIgnore();
+    const files = await discoverFiles(
+      [directory],
+      [],
+      [...fileEntries, join(directory, 'drop.md')]
+    );
+    expect(files).toEqual([join(directory, 'keep.md')]);
   });
 });

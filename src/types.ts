@@ -58,6 +58,7 @@ export interface DocumentModel {
 export interface RuleOptions {
   maxTokens?: number;
   maxShouting?: number;
+  maxNestingDepth?: number;
   phrases?: string[];
 }
 
