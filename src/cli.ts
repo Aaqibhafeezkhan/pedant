@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util';
 import { relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { validateConfig, loadConfig } from './config.js';
-import { discoverFiles } from './files.js';
+import { discoverFiles, loadPedantIgnore } from './files.js';
 import { formatJson, formatText } from './format.js';
 import { lintFile } from './lint.js';
 import { rules, rulesById } from './rules/index.js';
@@ -85,7 +85,11 @@ export async function runCli(args: string[]): Promise<number> {
     const config = parsed.values.config
       ? await loadConfig(resolve(parsed.values.config))
       : validateConfig({});
-    const filePaths = await discoverFiles(parsed.positionals, config.include, config.ignore);
+    const fileIgnore = await loadPedantIgnore();
+    const filePaths = await discoverFiles(parsed.positionals, config.include, [
+      ...config.ignore,
+      ...fileIgnore
+    ]);
     const results = await Promise.all(
       filePaths.map((path) => lintFile(path, { severities: config.rules }))
     );
