@@ -7,6 +7,7 @@ import { rule as hardcodedSecret } from './hardcoded-secret.js';
 import { rule as headingSkipLevel } from './heading-skip-level.js';
 import { rule as leftoverTodo } from './leftover-todo.js';
 import { rule as missingTitle } from './missing-title.js';
+import { rule as noPoliteFiller } from './no-polite-filler.js';
 import { rule as shoutingOveruse } from './shouting-overuse.js';
 import { rule as unclosedCodeFence } from './unclosed-code-fence.js';
 import { rule as unresolvedTemplateVariable } from './unresolved-template-variable.js';
@@ -23,6 +24,7 @@ export const rules: Rule[] = [
   headingSkipLevel,
   leftoverTodo,
   missingTitle,
+  noPoliteFiller,
   shoutingOveruse,
   unclosedCodeFence,
   unresolvedTemplateVariable,

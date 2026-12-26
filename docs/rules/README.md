@@ -11,6 +11,7 @@
 | [heading-skip-level](./heading-skip-level.md)                     | warn             | Detect heading hierarchy jumps greater than one level.                                |
 | [leftover-todo](./leftover-todo.md)                               | warn             | Find unfinished work markers outside fenced code blocks.                              |
 | [missing-title](./missing-title.md)                               | warn             | Require a level-one document title.                                                   |
+| [no-polite-filler](./no-polite-filler.md)                         | warn             | Detect list instructions that begin with polite filler words.                         |
 | [shouting-overuse](./shouting-overuse.md)                         | warn             | Limit overuse of fully capitalized words.                                             |
 | [unclosed-code-fence](./unclosed-code-fence.md)                   | warn             | Detect Markdown code fences that reach end of file without a closing delimiter.       |
 | [unresolved-template-variable](./unresolved-template-variable.md) | error            | Find unresolved template variables and authoring placeholders.                        |
