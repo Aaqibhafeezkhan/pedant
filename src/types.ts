@@ -7,6 +7,7 @@ export interface Diagnostic {
   line: number;
   column: number;
   suggestion?: string;
+  docUrl?: string;
 }
 
 export interface RuleMeta {
