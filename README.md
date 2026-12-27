@@ -86,6 +86,12 @@ Create `pedant.config.json` with `pedant init`, then customize rule severity and
 - [heading-skip-level](docs/rules/heading-skip-level.md)
 - [leftover-todo](docs/rules/leftover-todo.md)
 - [broken-relative-link](docs/rules/broken-relative-link.md)
+- [duplicate-heading](docs/rules/duplicate-heading.md)
+- [inconsistent-list-markers](docs/rules/inconsistent-list-markers.md)
+- [max-nesting-depth](docs/rules/max-nesting-depth.md)
+- [missing-output-format-hint](docs/rules/missing-output-format-hint.md)
+- [no-polite-filler](docs/rules/no-polite-filler.md)
+- [unclosed-code-fence](docs/rules/unclosed-code-fence.md)
 
 ## Contribute
 
