@@ -6,7 +6,7 @@ A zero-runtime-dependency CLI and TypeScript library that lints AI agent instruc
 
 Pedant finds unfinished placeholders, contradictory or vague directions, structural problems and accidental secrets in Markdown instructions. It can run in a terminal or be embedded as a TypeScript library. Its contributor workflow generates the rule registry and documentation so first-time contributors can focus on one rule at a time.
 
-## Install
+## Installation
 
 After the package is published to npm, install the CLI globally:
 
