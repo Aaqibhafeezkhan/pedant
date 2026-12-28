@@ -16,15 +16,20 @@ export const rule: Rule = {
       const pattern = /!??\[[^\]]*\]\(([^\s)]+)(?:\s+[^)]*)?\)/g;
       for (const match of line.text.matchAll(pattern)) {
         const target = match[1];
-        if (target.startsWith('#') || target.startsWith('/') || /^[a-z][a-z\d+.-]*:/i.test(target))
-          continue;
         let decoded = target;
         try {
           decoded = decodeURIComponent(target);
         } catch {
           decoded = target;
         }
-        const localPath = decoded.split(/[?#]/, 1)[0];
+        const normalized = decoded.replaceAll('\\', '/');
+        if (
+          normalized.startsWith('#') ||
+          normalized.startsWith('/') ||
+          /^[a-z][a-z\d+.-]*:/i.test(normalized)
+        )
+          continue;
+        const localPath = normalized.split(/[?#]/, 1)[0];
         if (!existsSync(resolve(base, localPath)))
           output.push(
             diagnostic(
