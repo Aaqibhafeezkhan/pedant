@@ -38,6 +38,11 @@ export async function loadPedantIgnore(root = process.cwd()): Promise<string[]> 
   });
 }
 
+export function matchesPathPattern(pattern: string, relativePath: string): boolean {
+  const normalized = relativePath.replaceAll('\\', '/').replace(/^(?:\.\/)+/, '');
+  return normalized === pattern || normalized.startsWith(`${pattern}/`);
+}
+
 export function isPathInside(
   entry: string,
   candidate: string,

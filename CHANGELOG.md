@@ -8,6 +8,7 @@ All notable changes to Pedant are documented here. This project follows [Keep a 
 
 - Initial public repository foundation and contributor guidance.
 - Opt-in `undefined-term` rule that detects uppercase acronyms used without a nearby definition.
+- Per-path rule severity overrides through the optional `overrides` configuration key.
 
 ## [0.1.0] - 2026-12-14
 

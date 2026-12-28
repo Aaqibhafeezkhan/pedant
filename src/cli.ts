@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { validateConfig, loadConfig } from './config.js';
 import { discoverFiles, loadPedantIgnore } from './files.js';
 import { formatJson, formatText } from './format.js';
-import { lintFile } from './lint.js';
+import { lintFile, resolveSeverities } from './lint.js';
 import { rules, rulesById } from './rules/index.js';
 
 const version = '0.1.0';
@@ -91,7 +91,7 @@ export async function runCli(args: string[]): Promise<number> {
       ...fileIgnore
     ]);
     const results = await Promise.all(
-      filePaths.map((path) => lintFile(path, { severities: config.rules }))
+      filePaths.map((path) => lintFile(path, { severities: resolveSeverities(config, path) }))
     );
     for (const result of results) result.path = relative(process.cwd(), result.path) || '.';
     process.stdout.write(`${format === 'json' ? formatJson(results) : formatText(results)}\n`);
