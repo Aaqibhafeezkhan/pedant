@@ -123,6 +123,9 @@ Create `pedant.config.json` with `pedant init`, then customize rule severity and
 - [missing-output-format-hint](docs/rules/missing-output-format-hint.md)
 - [no-polite-filler](docs/rules/no-polite-filler.md)
 - [unclosed-code-fence](docs/rules/unclosed-code-fence.md)
+- [undefined-term](docs/rules/undefined-term.md)
+
+The `undefined-term` rule is opt-in (`off` by default): enable it with `"undefined-term": "warn"` or `"error"` in `pedant.config.json`. It reports the first use of an uppercase acronym (two or more letters, optionally plural) that has no definition on or before that line in the same document. Definitions are recognised as `Full Term (ACR)`, `ACR (Full Term)` or `ACR: Full Term` at the start of a paragraph or list item. The rule ignores fenced code blocks, inline code, URLs, link targets, HTML comments, tokens joined to paths, file names, digits, underscores or hyphens, common all-caps words (`ALL`, `AND`, `ANY`, `ARE`, `AS`, `AT`, `BE`, `BUT`, `BY`, `CAN`, `DO`, `FOR`, `FROM`, `IF`, `IN`, `INTO`, `IS`, `IT`, `NO`, `NOT`, `OF`, `ON`, `OR`, `SO`, `THE`, `TO`, `UP`, `USE`, `WE`, `YES`) and common technical acronyms (`AI`, `API`, `CI`, `CLI`, `CPU`, `CSS`, `CSV`, `DNS`, `DOM`, `ESM`, `EU`, `FAQ`, `GPU`, `HTML`, `HTTP`, `HTTPS`, `ID`, `IDE`, `IP`, `JS`, `JSON`, `JWT`, `OK`, `OS`, `PDF`, `PR`, `RAM`, `REST`, `SDK`, `SQL`, `SSL`, `SVG`, `TCP`, `TLS`, `TS`, `TTL`, `UI`, `URI`, `URL`, `US`, `USB`, `UTC`, `UTF`, `UX`, `XML`, `YAML`).
 
 ## Contribute
 

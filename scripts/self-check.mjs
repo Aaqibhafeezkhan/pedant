@@ -1,6 +1,6 @@
 import process from 'node:process';
 import { spawnSync } from 'node:child_process';
-import { copyFile, mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -25,37 +25,74 @@ function run(args, expected, cwd = process.cwd()) {
   return result;
 }
 
-run(['check', resolve('AGENTS.md'), resolve('examples/AGENTS.good.md')], 0);
-
-const goodJson = run(['check', '--format', 'json', resolve('examples/AGENTS.good.md')], 0);
-const goodResults = JSON.parse(goodJson.stdout);
-if (!Array.isArray(goodResults) || goodResults.some((file) => file.diagnostics.length > 0))
-  throw new Error('The good example must produce valid JSON with no diagnostics.');
-
-const ruleOutput = run(['rules'], 0).stdout;
-const ruleIds = ruleOutput
-  .split('\n')
-  .filter(Boolean)
-  .map((line) => line.split(/\s+/, 1)[0]);
-if (ruleIds.length === 0) throw new Error('The rule registry is empty.');
-
-const badJson = run(['check', '--format', 'json', resolve('examples/AGENTS.bad.md')], 1);
-const badResults = JSON.parse(badJson.stdout);
-const findings = badResults.flatMap((file) => file.diagnostics);
-const detectedRules = new Set(findings.map((finding) => finding.ruleId));
-const missingRules = ruleIds.filter((id) => !detectedRules.has(id));
-if (missingRules.length > 0) {
-  throw new Error(
-    `The bad example does not exercise every registered rule: ${missingRules.join(', ')}`
-  );
+function diagnosticsOf(result) {
+  return JSON.parse(result.stdout).flatMap((file) => file.diagnostics);
 }
 
-const badText = run(
-  ['check', '--no-color', resolve('examples/AGENTS.bad.md')],
-  1
-).stdout;
-if (badText.includes('\u001b[')) {
-  throw new Error('--no-color output must not contain ANSI escapes.');
+run(['check', resolve('AGENTS.md'), resolve('examples/AGENTS.good.md')], 0);
+
+const ruleOutput = run(['rules'], 0).stdout;
+const ruleDefaults = ruleOutput
+  .split('\n')
+  .filter(Boolean)
+  .map((line) => {
+    const [id, severity] = line.split(/\s+/);
+    return { id, severity };
+  });
+const ruleIds = ruleDefaults.map((rule) => rule.id);
+if (ruleIds.length === 0) throw new Error('The rule registry is empty.');
+
+const enabledWorkspace = await mkdtemp(join(tmpdir(), 'pedant-self-check-config-'));
+try {
+  const enabledConfig = join(enabledWorkspace, 'pedant.config.json');
+  const rules = Object.fromEntries(
+    ruleDefaults.map(({ id, severity }) => [id, severity === 'off' ? 'warn' : severity])
+  );
+  await writeFile(enabledConfig, JSON.stringify({ rules }));
+
+  const enabledChecks = run(
+    [
+      'check',
+      '--format',
+      'json',
+      '--config',
+      enabledConfig,
+      resolve('AGENTS.md'),
+      resolve('examples/AGENTS.good.md')
+    ],
+    0
+  );
+  if (JSON.parse(enabledChecks.stdout).some((file) => file.diagnostics.length > 0))
+    throw new Error('The good example must stay clean when opt-in rules are enabled.');
+
+  const defaultBadJson = run(['check', '--format', 'json', resolve('examples/AGENTS.bad.md')], 1);
+  const optInRules = new Set(
+    ruleDefaults.filter((rule) => rule.severity === 'off').map((rule) => rule.id)
+  );
+  if (diagnosticsOf(defaultBadJson).some((finding) => optInRules.has(finding.ruleId)))
+    throw new Error('Opt-in rules must stay off in the default configuration.');
+
+  const badJson = run(
+    ['check', '--format', 'json', '--config', enabledConfig, resolve('examples/AGENTS.bad.md')],
+    1
+  );
+  const detectedRules = new Set(diagnosticsOf(badJson).map((finding) => finding.ruleId));
+  const missingRules = ruleIds.filter((id) => !detectedRules.has(id));
+  if (missingRules.length > 0) {
+    throw new Error(
+      `The bad example does not exercise every registered rule: ${missingRules.join(', ')}`
+    );
+  }
+
+  const badText = run(
+    ['check', '--no-color', '--config', enabledConfig, resolve('examples/AGENTS.bad.md')],
+    1
+  ).stdout;
+  if (badText.includes('\u001b[')) {
+    throw new Error('--no-color output must not contain ANSI escapes.');
+  }
+} finally {
+  await rm(enabledWorkspace, { recursive: true, force: true });
 }
 
 const explanation = run(['explain', ruleIds[0]], 0).stdout;

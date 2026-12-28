@@ -18,5 +18,6 @@
 | [no-polite-filler](./no-polite-filler.md)                         | warn             | Detect list instructions that begin with polite filler words.                         |
 | [shouting-overuse](./shouting-overuse.md)                         | warn             | Limit overuse of fully capitalized words.                                             |
 | [unclosed-code-fence](./unclosed-code-fence.md)                   | warn             | Detect Markdown code fences that reach end of file without a closing delimiter.       |
+| [undefined-term](./undefined-term.md)                             | off              | Detect uppercase acronyms used without a nearby definition.                           |
 | [unresolved-template-variable](./unresolved-template-variable.md) | error            | Find unresolved template variables and authoring placeholders.                        |
 | [vague-instruction](./vague-instruction.md)                       | warn             | Flag list instructions that rely on vague qualifier phrases.                          |

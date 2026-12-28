@@ -14,6 +14,7 @@ import { rule as missingTitle } from './missing-title.js';
 import { rule as noPoliteFiller } from './no-polite-filler.js';
 import { rule as shoutingOveruse } from './shouting-overuse.js';
 import { rule as unclosedCodeFence } from './unclosed-code-fence.js';
+import { rule as undefinedTerm } from './undefined-term.js';
 import { rule as unresolvedTemplateVariable } from './unresolved-template-variable.js';
 import { rule as vagueInstruction } from './vague-instruction.js';
 import type { Rule } from '../types.js';
@@ -35,6 +36,7 @@ export const rules: Rule[] = [
   noPoliteFiller,
   shoutingOveruse,
   unclosedCodeFence,
+  undefinedTerm,
   unresolvedTemplateVariable,
   vagueInstruction
 ];
