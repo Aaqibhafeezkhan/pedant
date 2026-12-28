@@ -10,6 +10,10 @@ All notable changes to Pedant are documented here. This project follows [Keep a 
 - Opt-in `undefined-term` rule that detects uppercase acronyms used without a nearby definition.
 - Per-path rule severity overrides through the optional `overrides` configuration key.
 
+### Fixed
+
+- YAML frontmatter at the start of a file is no longer read as headings, list items or code fences.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

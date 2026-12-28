@@ -23,4 +23,40 @@ describe('parseDocument', () => {
     expect(doc.codeBlocks).toEqual([{ startLine: 1, endLine: 3 }]);
     expect(doc.isInCodeBlock(3)).toBe(true);
   });
+  it('leaves YAML frontmatter out of the structure and keeps source line numbers', () => {
+    const doc = parseDocument(
+      [
+        '---',
+        '# settings for the agent',
+        'name: reviewer',
+        'description: |',
+        '  # Not a heading',
+        '  ```',
+        'tools:',
+        '- read',
+        '  - write',
+        '---',
+        '# Title',
+        '- One',
+        '```ts',
+        '```'
+      ].join('\n')
+    );
+    expect(doc.headings).toEqual([{ level: 1, text: 'Title', line: 11 }]);
+    expect(doc.listItems).toEqual([{ text: 'One', line: 12, depth: 0 }]);
+    expect(doc.codeBlocks).toEqual([{ startLine: 13, endLine: 14 }]);
+    expect(doc.lines).toHaveLength(14);
+  });
+  it('accepts CRLF line endings and three dots as the end of frontmatter', () => {
+    const doc = parseDocument('---\r\n# note\r\n"name": reviewer\r\n...\r\n# Title');
+    expect(doc.headings).toEqual([{ level: 1, text: 'Title', line: 5 }]);
+  });
+  it.each([
+    ['a thematic break and a blank line', '---\n\n# Title\n\nNote: read this.\n\n---\n'],
+    ['a thematic break and no metadata', '---\n# Title\n- One\n---\n'],
+    ['unclosed frontmatter', '---\nname: reviewer\n# Title\n'],
+    ['a break that is not on the first line', '\n---\nname: reviewer\n# Title\n---\n']
+  ])('reads a file with %s as Markdown', (_, raw) => {
+    expect(parseDocument(raw).headings.map((heading) => heading.text)).toEqual(['Title']);
+  });
 });
