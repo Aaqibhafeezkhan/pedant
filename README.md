@@ -64,8 +64,8 @@ Pass `--format json` (or call `formatJson(results)` from the library) to emit an
 - `severity`: `"error"` or `"warn"`.
 - `message`: human-readable description of the finding.
 - `line`, `column`: 1-based location in the file.
-- `suggestion` *(optional)*: suggested fix text when a rule provides one.
-- `docUrl` *(optional on `Diagnostic`)*: URL to the rule's documentation page. `formatJson()` populates `docUrl` with the rule's `docs/rules/<ruleId>.md` link when omitted while preserving any explicit `docUrl` already set on the diagnostic.
+- `suggestion` _(optional)_: suggested fix text when a rule provides one.
+- `docUrl` _(optional on `Diagnostic`)_: URL to the rule's documentation page. `formatJson()` populates `docUrl` with the rule's `docs/rules/<ruleId>.md` link when omitted while preserving any explicit `docUrl` already set on the diagnostic.
 
 `formatText()` output is unchanged.
 
@@ -99,9 +99,21 @@ Create `pedant.config.json` with `pedant init`, then customize rule severity and
     "missing-title": "off"
   },
   "include": ["AGENTS.md", "prompts"],
-  "ignore": ["vendor", "generated"]
+  "ignore": ["vendor", "generated"],
+  "overrides": [
+    {
+      "paths": ["docs", "prompts/review.prompt.md"],
+      "rules": { "excessive-length": "off" }
+    },
+    {
+      "paths": ["docs/api"],
+      "rules": { "missing-title": "error" }
+    }
+  ]
 }
 ```
+
+`overrides` is optional. Each entry lists literal relative paths (no glob patterns) and rule severities that apply only to those files. A path matches the file with that exact path and every file inside it when it names a directory. Matching overrides are applied in array order after the global `rules` map, so a later override takes precedence over an earlier one for the same rule. Overrides never affect files whose paths they do not match.
 
 ## Rules
 

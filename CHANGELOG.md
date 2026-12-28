@@ -7,6 +7,7 @@ All notable changes to Pedant are documented here. This project follows [Keep a 
 ### Added
 
 - Initial public repository foundation and contributor guidance.
+- Per-path rule severity overrides through the optional `overrides` configuration key.
 
 ## [0.1.0] - 2026-12-14
 
