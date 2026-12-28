@@ -56,6 +56,37 @@ examples/AGENTS.bad.md:24:1 error broken-relative-link Relative link target "mis
 7 error(s), 10 warning(s)
 ```
 
+### JSON output
+
+Pass `--format json` (or call `formatJson(results)` from the library) to emit an array of `FileResult` objects (`path` and `diagnostics`). Each `Diagnostic` includes:
+
+- `ruleId`: identifier of the rule that fired.
+- `severity`: `"error"` or `"warn"`.
+- `message`: human-readable description of the finding.
+- `line`, `column`: 1-based location in the file.
+- `suggestion` *(optional)*: suggested fix text when a rule provides one.
+- `docUrl` *(optional on `Diagnostic`)*: URL to the rule's documentation page. `formatJson()` populates `docUrl` with the rule's `docs/rules/<ruleId>.md` link when omitted while preserving any explicit `docUrl` already set on the diagnostic.
+
+`formatText()` output is unchanged.
+
+```json
+[
+  {
+    "path": "examples/AGENTS.bad.md",
+    "diagnostics": [
+      {
+        "ruleId": "missing-title",
+        "severity": "warn",
+        "message": "Document has no level-one heading.",
+        "line": 1,
+        "column": 1,
+        "docUrl": "https://github.com/Aaqibhafeezkhan/pedant/blob/main/docs/rules/missing-title.md"
+      }
+    ]
+  }
+]
+```
+
 ## Configuration
 
 Create `pedant.config.json` with `pedant init`, then customize rule severity and path selection:

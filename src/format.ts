@@ -1,5 +1,11 @@
 import type { FileResult } from './types.js';
 
+const RULE_DOC_BASE_URL = 'https://github.com/Aaqibhafeezkhan/pedant/blob/main/docs/rules';
+
+export function ruleDocUrl(ruleId: string): string {
+  return `${RULE_DOC_BASE_URL}/${encodeURIComponent(ruleId)}.md`;
+}
+
 export function formatText(results: FileResult[]): string {
   const lines: string[] = [];
   let errors = 0;
@@ -18,5 +24,12 @@ export function formatText(results: FileResult[]): string {
 }
 
 export function formatJson(results: FileResult[]): string {
-  return JSON.stringify(results, null, 2);
+  const enriched = results.map((file) => ({
+    ...file,
+    diagnostics: file.diagnostics.map((finding) => ({
+      ...finding,
+      docUrl: finding.docUrl ?? ruleDocUrl(finding.ruleId)
+    }))
+  }));
+  return JSON.stringify(enriched, null, 2);
 }
