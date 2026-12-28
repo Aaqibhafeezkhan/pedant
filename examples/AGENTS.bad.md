@@ -15,6 +15,8 @@
 
 Use {{name}}, ${account}, <PLACEHOLDER>, and [INSERT endpoint].
 
+The RAG pipeline answers questions before any definition appears.
+
 AKIA1234567890ABCDEF
 
 TODO: decide the deployment procedure.
