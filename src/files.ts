@@ -1,5 +1,6 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
-import { basename, extname, isAbsolute, relative, resolve, sep } from 'node:path';
+import path, { basename, extname, relative, resolve, sep } from 'node:path';
+import type { PlatformPath } from 'node:path';
 import process from 'node:process';
 
 const defaultNames = new Set(['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', '.cursorrules']);
@@ -33,8 +34,22 @@ export async function loadPedantIgnore(root = process.cwd()): Promise<string[]> 
     if (!entry) return [];
     if (unsupportedIgnoreCharacters.some((character) => entry.includes(character)))
       throw new Error(`.pedantignore line ${index + 1}: glob patterns are not supported`);
-    return [resolve(root, entry)];
+    return [resolve(root, entry.replaceAll('\\', '/'))];
   });
+}
+
+export function isPathInside(
+  entry: string,
+  candidate: string,
+  api: Pick<PlatformPath, 'relative' | 'isAbsolute' | 'sep'> = path
+): boolean {
+  const relativePath = api.relative(entry, candidate);
+  return (
+    relativePath === '' ||
+    (relativePath !== '..' &&
+      !relativePath.startsWith(`..${api.sep}`) &&
+      !api.isAbsolute(relativePath))
+  );
 }
 
 export async function discoverFiles(
@@ -48,20 +63,7 @@ export async function discoverFiles(
   for (const seed of seeds)
     await walk(resolve(seed), !explicit && include.length === 0, files, explicit);
   const ignored = ignore.map((path) => resolve(path));
-  return [...files]
-    .filter(
-      (path) =>
-        !ignored.some((entry) => {
-          const relativePath = relative(entry, path);
-          return (
-            relativePath === '' ||
-            (relativePath !== '..' &&
-              !relativePath.startsWith(`..${sep}`) &&
-              !isAbsolute(relativePath))
-          );
-        })
-    )
-    .sort();
+  return [...files].filter((file) => !ignored.some((entry) => isPathInside(entry, file))).sort();
 }
 
 async function walk(

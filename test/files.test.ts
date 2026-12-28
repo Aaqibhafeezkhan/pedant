@@ -1,9 +1,9 @@
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, posix, win32 } from 'node:path';
 import process from 'node:process';
 import { afterEach, describe, expect, it } from 'vitest';
-import { discoverFiles, isInstructionFile, loadPedantIgnore } from '../src/files.js';
+import { discoverFiles, isInstructionFile, isPathInside, loadPedantIgnore } from '../src/files.js';
 
 let directory = '';
 let originalDirectory = process.cwd();
@@ -27,9 +27,11 @@ describe('discoverFiles', () => {
     await writeFile(join(directory, 'node_modules', 'CLAUDE.md'), '# Ignored');
     process.chdir(directory);
     const result = await discoverFiles([], [], []);
-    expect(
-      result.map((path) => path.slice(directory.length + 1).replaceAll('\\', '/'))
-    ).toEqual(['.github/copilot-instructions.md', 'AGENTS.md', 'nested/demo.prompt.md']);
+    expect(result.map((path) => path.slice(directory.length + 1).replaceAll('\\', '/'))).toEqual([
+      '.github/copilot-instructions.md',
+      'AGENTS.md',
+      'nested/demo.prompt.md'
+    ]);
   });
 
   it('uses explicit file paths and excludes configured ignore paths', async () => {
@@ -52,6 +54,28 @@ describe('discoverFiles', () => {
     expect(isInstructionFile('AGENTS.md')).toBe(true);
     expect(isInstructionFile('sample.system.md')).toBe(true);
     expect(isInstructionFile('plain.txt')).toBe(false);
+  });
+});
+
+describe('isPathInside', () => {
+  it('matches Windows drive-letter paths and backslash separators', () => {
+    const base = 'C:\\repo\\generated';
+    expect(isPathInside(base, 'C:\\repo\\generated', win32)).toBe(true);
+    expect(isPathInside(base, 'C:\\repo\\generated\\nested\\file.md', win32)).toBe(true);
+    expect(isPathInside(base, 'c:\\repo\\GENERATED\\file.md', win32)).toBe(true);
+    expect(isPathInside(base, 'C:\\repo\\generated-extra\\file.md', win32)).toBe(false);
+    expect(isPathInside(base, 'C:\\repo\\other\\file.md', win32)).toBe(false);
+    expect(isPathInside(base, 'C:\\repo\\generated\\..\\secret.md', win32)).toBe(false);
+    expect(isPathInside(base, 'D:\\repo\\generated\\file.md', win32)).toBe(false);
+  });
+
+  it('matches POSIX paths and parent-directory boundaries', () => {
+    const base = '/repo/generated';
+    expect(isPathInside(base, '/repo/generated/file.md', posix)).toBe(true);
+    expect(isPathInside(base, '/repo/generated/nested/file.md', posix)).toBe(true);
+    expect(isPathInside(base, '/repo/generated-extra/file.md', posix)).toBe(false);
+    expect(isPathInside(base, '/repo/generated/../secret.md', posix)).toBe(false);
+    expect(isPathInside(base, '/repo', posix)).toBe(false);
   });
 });
 
@@ -96,5 +120,37 @@ describe('loadPedantIgnore', () => {
       [...fileEntries, join(directory, 'drop.md')]
     );
     expect(files).toEqual([join(directory, 'keep.md')]);
+  });
+
+  it('ignores a directory without excluding a sibling with the same prefix', async () => {
+    directory = await mkdtemp(join(tmpdir(), 'pedant-'));
+    await mkdir(join(directory, 'generated'));
+    await mkdir(join(directory, 'generated-extra'));
+    await writeFile(join(directory, 'keep.md'), '# Keep');
+    await writeFile(join(directory, 'generated', 'output.md'), '# Generated');
+    await writeFile(join(directory, 'generated-extra', 'sibling.md'), '# Sibling');
+    await writeFile(join(directory, '.pedantignore'), 'generated\n');
+    process.chdir(directory);
+    const files = await discoverFiles([directory], [], await loadPedantIgnore());
+    expect(files).toEqual([
+      join(directory, 'generated-extra', 'sibling.md'),
+      join(directory, 'keep.md')
+    ]);
+  });
+
+  it('normalizes backslash separators in ignore entries', async () => {
+    directory = await mkdtemp(join(tmpdir(), 'pedant-'));
+    await mkdir(join(directory, 'generated', 'nested'), { recursive: true });
+    await mkdir(join(directory, 'generated', 'nested-extra'), { recursive: true });
+    await writeFile(join(directory, 'keep.md'), '# Keep');
+    await writeFile(join(directory, 'generated', 'nested', 'drop.md'), '# Drop');
+    await writeFile(join(directory, 'generated', 'nested-extra', 'keep.md'), '# Keep');
+    await writeFile(join(directory, '.pedantignore'), 'generated\\nested\r\n');
+    process.chdir(directory);
+    const files = await discoverFiles([directory], [], await loadPedantIgnore());
+    expect(files).toEqual([
+      join(directory, 'generated', 'nested-extra', 'keep.md'),
+      join(directory, 'keep.md')
+    ]);
   });
 });
