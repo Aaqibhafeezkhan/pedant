@@ -67,7 +67,7 @@ Pass `--format json` (or call `formatJson(results)` from the library) to emit an
 - `suggestion` _(optional)_: suggested fix text when a rule provides one.
 - `docUrl` _(optional on `Diagnostic`)_: URL to the rule's documentation page. `formatJson()` populates `docUrl` with the rule's `docs/rules/<ruleId>.md` link when omitted while preserving any explicit `docUrl` already set on the diagnostic.
 
-`formatText()` output is unchanged.
+`formatText()` output is unchanged. `formatSarif()` emits SARIF 2.1.0 with rule descriptors and 1-based source locations for SARIF-aware CI and code-scanning tools.
 
 ```json
 [
@@ -114,6 +114,33 @@ Create `pedant.config.json` with `pedant init`, then customize rule severity and
 ```
 
 `overrides` is optional. Each entry lists literal relative paths (no glob patterns) and rule severities that apply only to those files. A path matches the file with that exact path and every file inside it when it names a directory. Matching overrides are applied in array order after the global `rules` map, so a later override takes precedence over an earlier one for the same rule. Overrides never affect files whose paths they do not match.
+
+## Safe placeholder fixes
+
+Use an explicit JSON map to replace unresolved template placeholders:
+
+~~~json
+{
+  "{{customer_name}}": "Northwind",
+  "[INSERT API host]": "api.example.com"
+}
+~~~
+
+~~~sh
+node dist/cli.js check --fix replacements.json --format json AGENTS.md
+~~~
+
+Only exact placeholders recognized by the unresolved-template-variable rule are eligible. Fenced code blocks are left untouched. Pedant does not infer values; placeholders absent from the map remain in the file and are reported by the check after replacements. Changed files are written through a temporary file in the same directory and atomically renamed, with the original permission bits preserved. The check still returns its normal error or warning exit code.
+
+Select SARIF output with --format sarif:
+
+~~~sh
+node dist/cli.js check --format sarif AGENTS.md > results.sarif
+~~~
+
+## Configuration inheritance
+
+A configuration file may extend another configuration with an extends path. The path is resolved relative to the file that declares it, so nested configuration files can extend their own parent files. Child rule values override inherited values. include and ignore arrays replace their inherited arrays only when the child declares them; otherwise they are inherited. Rule overrides accumulate in order, with child overrides taking precedence over matching parent overrides.
 
 ## Rules
 

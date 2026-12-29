@@ -1,0 +1,38 @@
+{
+  "retrieved_on": "2026-12-29",
+  "sources": [
+    {
+      "fixture": "agentsmd-agents-md.md",
+      "repository": "agentsmd/agents.md",
+      "source_path": "AGENTS.md",
+      "source_url": "https://github.com/agentsmd/agents.md/blob/main/AGENTS.md",
+      "license": "MIT",
+      "license_url": "https://github.com/agentsmd/agents.md/blob/main/LICENSE",
+      "license_file": "licenses/agentsmd-MIT.txt",
+      "copyright": "Copyright (c) 2025 OpenAI",
+      "expected_rule_ids": []
+    },
+    {
+      "fixture": "ferrox-labs-agents-md.md",
+      "repository": "FerroxLabs/agents-md",
+      "source_path": "AGENTS.md",
+      "source_url": "https://github.com/FerroxLabs/agents-md/blob/main/AGENTS.md",
+      "license": "MIT",
+      "license_url": "https://github.com/FerroxLabs/agents-md/blob/main/LICENSE",
+      "license_file": "licenses/ferrox-labs-MIT.txt",
+      "copyright": "Copyright (c) 2026 Sean Donahoe",
+      "expected_rule_ids": []
+    },
+    {
+      "fixture": "agenative-agentic-engineering.md",
+      "repository": "agenative/agentic-engineering",
+      "source_path": "AGENTS.md",
+      "source_url": "https://github.com/agenative/agentic-engineering/blob/main/AGENTS.md",
+      "license": "MIT",
+      "license_url": "https://github.com/agenative/agentic-engineering/blob/main/LICENSE",
+      "license_file": "licenses/agenative-MIT.txt",
+      "copyright": "Copyright (c) 2026 agenative",
+      "expected_rule_ids": []
+    }
+  ]
+}

@@ -35,3 +35,23 @@ npx pedant check --format json > pedant-results.json
 ```
 
 The JSON output is an array containing one result per input file and its diagnostics.
+
+## Explicit placeholder fixes
+
+Create a JSON object whose keys are exact unresolved-template placeholders and whose values are the replacements:
+
+~~~json
+{
+  "{{service_name}}": "payments-api"
+}
+~~~
+
+Run the check with --fix map.json. Pedant updates only recognized placeholders outside fenced code blocks. It does not guess replacements; unmatched placeholders remain and are reported after the file is checked again. The update is written atomically.
+
+## SARIF output
+
+Use pedant check --format sarif to emit SARIF 2.1.0, including tool rule descriptors, result severity, file URI and 1-based line and column. Redirect the output to a .sarif file for CI or code-scanning ingestion.
+
+## Extending configuration
+
+Set extends to a relative config-file path. Each inherited path is resolved from the config file that contains it. Nested inheritance is supported and cycles are rejected with the path chain. Child rule values override parent values; child include or ignore arrays replace the parent array only when explicitly supplied; otherwise those arrays inherit. Overrides are inherited in order and child entries take precedence when they match the same file and rule.
