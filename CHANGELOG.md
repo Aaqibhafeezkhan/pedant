@@ -9,6 +9,11 @@ All notable changes to Pedant are documented here. This project follows [Keep a 
 - Initial public repository foundation and contributor guidance.
 - Opt-in `undefined-term` rule that detects uppercase acronyms used without a nearby definition.
 - Per-path rule severity overrides through the optional `overrides` configuration key.
+- Explicit JSON-map placeholder fixes for recognized unresolved template variables, excluding fenced code blocks.
+- SARIF 2.1.0 output from the CLI and TypeScript library.
+- Nested configuration inheritance through relative `extends` paths.
+- A three-source MIT-licensed instruction fixture corpus with offline regression tests.
+- A repository quality workflow triggered by pushes to `main` and manual dispatch.
 
 ### Fixed
 
