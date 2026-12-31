@@ -34,6 +34,18 @@ describe('discoverFiles', () => {
     ]);
   });
 
+  it('discovers MDX files through an included directory', async () => {
+    directory = await mkdtemp(join(tmpdir(), 'pedant-'));
+    await mkdir(join(directory, 'nested'));
+    const markdown = join(directory, 'nested', 'guide.md');
+    const mdx = join(directory, 'nested', 'guide.mdx');
+    await writeFile(markdown, '# Markdown');
+    await writeFile(mdx, '# MDX');
+    await writeFile(join(directory, 'nested', 'notes.txt'), '# Not an instruction file');
+    const result = await discoverFiles([directory]);
+    expect(result).toEqual([markdown, mdx]);
+  });
+
   it('uses explicit file paths and excludes configured ignore paths', async () => {
     directory = await mkdtemp(join(tmpdir(), 'pedant-'));
     const kept = join(directory, 'one.md');
@@ -53,6 +65,8 @@ describe('discoverFiles', () => {
   it('recognizes named files and prompt suffixes', () => {
     expect(isInstructionFile('AGENTS.md')).toBe(true);
     expect(isInstructionFile('sample.system.md')).toBe(true);
+    expect(isInstructionFile('guide.mdx')).toBe(true);
+    expect(isInstructionFile('guide.MDX')).toBe(true);
     expect(isInstructionFile('plain.txt')).toBe(false);
   });
 });

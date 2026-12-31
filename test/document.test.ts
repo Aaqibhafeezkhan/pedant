@@ -11,6 +11,38 @@ describe('parseDocument', () => {
     expect(doc.isInCodeBlock(7)).toBe(false);
     expect(doc.codeBlocks).toEqual([{ startLine: 4, endLine: 6 }]);
   });
+  it('parses MDX headings and lists around JSX without interpreting fenced examples', () => {
+    const doc = parseDocument(
+      [
+        '<Layout>',
+        '# MDX title',
+        '<Callout type="note">',
+        '- First item',
+        '- Second item',
+        '</Callout>',
+        '```tsx',
+        '# Not a heading',
+        '- Not a list item',
+        '<Widget />',
+        '```',
+        '</Layout>',
+        '## Footer'
+      ].join('\n')
+    );
+    expect(doc.headings).toEqual([
+      { level: 1, text: 'MDX title', line: 2 },
+      { level: 2, text: 'Footer', line: 13 }
+    ]);
+    expect(doc.listItems).toEqual([
+      { text: 'First item', line: 4, depth: 0 },
+      { text: 'Second item', line: 5, depth: 0 }
+    ]);
+    expect(doc.codeBlocks).toEqual([{ startLine: 7, endLine: 11 }]);
+    expect(doc.isInCodeBlock(9)).toBe(true);
+    expect(doc.isInCodeBlock(12)).toBe(false);
+    expect(doc.lines).toHaveLength(13);
+  });
+
   it('closes tilde fences and records an unclosed fence through end of file', () => {
     const doc = parseDocument('~~~\ninside\n~~~\n```\nopen');
     expect(doc.codeBlocks).toEqual([

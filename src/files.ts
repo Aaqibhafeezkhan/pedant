@@ -13,7 +13,7 @@ export function isInstructionFile(path: string): boolean {
     defaultNames.has(name) ||
     name.endsWith('.prompt.md') ||
     name.endsWith('.system.md') ||
-    extname(path).toLowerCase() === '.md'
+    ['.md', '.mdx'].includes(extname(path).toLowerCase())
   );
 }
 
