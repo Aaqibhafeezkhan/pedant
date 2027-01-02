@@ -9,17 +9,22 @@ An unclosed code fence causes the rest of the instruction document to render as 
 ## Bad example
 
 ````md
-```bash\nnpm test
-
+```bash
+npm test
 ```
 ````
 
 ## Good example
 
-```md
-`bash\nnpm test\n`
+````md
+```bash
+npm test
+```
+````
+
 ```
 
 ## Default severity
 
 warn
+```

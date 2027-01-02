@@ -10,6 +10,7 @@ Mixing hyphens, asterisks and plus signs in the same list makes its formatting i
 
 ```md
 - Install dependencies
+
 * Run the tests
 ```
 
