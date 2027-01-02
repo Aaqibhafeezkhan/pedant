@@ -9,13 +9,15 @@ Duplicate directions add noise and can make it harder to identify distinct requi
 ## Bad example
 
 ```md
-- Save the report.\n- Save the report!
+- Save the report.
+- Save the report!
 ```
 
 ## Good example
 
 ```md
-- Save the report.\n- Share the report with the reviewer.
+- Save the report.
+- Share the report with the reviewer.
 ```
 
 ## Default severity

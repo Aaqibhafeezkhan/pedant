@@ -9,13 +9,15 @@ Opposite absolute directions for the same action leave agents without a reliable
 ## Bad example
 
 ```md
-- Always run the formatter.\n- Never run the formatter.
+- Always run the formatter.
+- Never run the formatter.
 ```
 
 ## Good example
 
 ```md
-- Always run the formatter before committing.\n- Never commit generated secrets.
+- Always run the formatter before committing.
+- Never commit generated secrets.
 ```
 
 ## Default severity

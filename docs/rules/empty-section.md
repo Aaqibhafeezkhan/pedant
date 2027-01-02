@@ -9,13 +9,19 @@ Empty headings imply missing guidance and make document structure misleading.
 ## Bad example
 
 ```md
-## Deployment\n## Verification
+## Deployment
+
+## Verification
 ```
 
 ## Good example
 
 ```md
-## Deployment\nDescribe the deployment steps here.\n## Verification
+## Deployment
+
+Describe the deployment steps here.
+
+## Verification
 ```
 
 ## Default severity

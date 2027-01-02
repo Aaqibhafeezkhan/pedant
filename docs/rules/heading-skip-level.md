@@ -9,13 +9,17 @@ Skipped heading levels make the document outline harder to navigate.
 ## Bad example
 
 ```md
-# Setup\n### Install
+# Setup
+
+### Install
 ```
 
 ## Good example
 
 ```md
-# Setup\n## Install
+# Setup
+
+## Install
 ```
 
 ## Default severity
